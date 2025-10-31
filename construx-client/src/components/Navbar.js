@@ -1,6 +1,6 @@
-import React from "react";
+//import React from "react";
 
-const Navbar = () => {
+/*const Navbar = () => {
   return (
     <nav className="bg-blue-600 text-white px-6 py-3 shadow-md flex justify-between items-center">
       <h1 className="text-xl font-bold">Construx</h1>
@@ -13,4 +13,4 @@ const Navbar = () => {
   );
 };
 
-export default Navbar;
+export default Navbar;*/
