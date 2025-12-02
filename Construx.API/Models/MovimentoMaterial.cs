@@ -22,11 +22,9 @@ namespace Construx.API.Models
 
         // 🔗 FK para Material
         public int IdMaterial { get; set; }
-        public Material Material { get; set; }
 
         // 🔗 FK para Obra
         public int IdObra { get; set; }
-        public Obra Obra { get; set; }
 
         // 🔗 Futuro: FK para Usuario (quem registrou)
         // public int IdUsuario { get; set; }

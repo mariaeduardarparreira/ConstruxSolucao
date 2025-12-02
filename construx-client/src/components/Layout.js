@@ -4,13 +4,15 @@ import Header from "./Header";
 
 export default function Layout({ children }) {
   return (
-    <div className="flex min-h-screen bg-construx-gray">
+    <div className="flex min-h-screen bg-cx-gray">
       <Sidebar />
-      <div className="flex-1 p-6">
+      <div className="flex-1 flex flex-col">
         <Header />
-        <div className="max-w-5xl mx-auto space-y-6">
-          {children}
-        </div>
+        <main className="flex-1 px-6 pb-6 overflow-y-auto">
+          <div className="max-w-6xl mx-auto space-y-6">
+            {children}
+          </div>
+        </main>
       </div>
     </div>
   );

@@ -1,62 +1,78 @@
 import React from "react";
 
-const ObraTable = ({ obras, onEdit, onDelete }) => {
+export default function ObraTable({ obras, onEditar, onExcluir }) {
+  if (!obras || obras.length === 0) {
+    return (
+      <p className="text-gray-600 text-center border border-construx-lightGray rounded-lg p-4">
+        Nenhuma obra cadastrada.
+      </p>
+    );
+  }
+
   return (
-    <div className="bg-white rounded-2xl shadow-sm p-4 mb-6">
-      <h2 className="text-lg font-semibold text-gray-800 mb-3">Obras Cadastradas</h2>
-      <table className="w-full text-sm text-left text-gray-700">
-        <thead className="bg-gray-100 text-gray-600">
+    <div className="bg-white rounded-lg shadow border border-construx-lightGray overflow-hidden">
+      <table className="w-full text-left border-collapse">
+        <thead className="bg-construx-green text-white">
           <tr>
-            <th className="py-3 px-4 rounded-tl-lg">Nome</th>
-            <th className="py-3 px-4">Endereço</th>
-            <th className="py-3 px-4">Status</th>
-            <th className="py-3 px-4">Orçamento</th>
-            <th className="py-3 px-4 rounded-tr-lg text-center">Ações</th>
+            <th className="p-2 text-left">Nome</th>
+            <th className="p-2 text-left">Localização</th>
+            <th className="p-2 text-left">Data de Início</th>
+            <th className="p-2 text-left">Data de Fim</th>
+            <th className="p-2 text-left">Status</th>
+            <th className="p-2 text-left">Orçamento (R$)</th>
+            <th className="p-2 text-left">Ações</th>
           </tr>
         </thead>
+
         <tbody>
-          {obras && obras.length > 0 ? (
-            obras.map((obra) => (
-              <tr
-                key={obra.idObra}
-                className="border-b hover:bg-gray-50 transition-all"
-              >
-                <td className="py-2 px-4">{obra.nome}</td>
-                <td className="py-2 px-4">
-                  {/* Verifica ambos os nomes possíveis */}
-                  {obra.endereco || obra.localizacao || "—"}
-                </td>
-                <td className="py-2 px-4">{obra.status}</td>
-                <td className="py-2 px-4">
-                  R$ {obra.orcamento?.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
-                </td>
-                <td className="py-2 px-4 text-center flex justify-center gap-2">
-                  <button
-                    onClick={() => onEdit(obra)}
-                    className="bg-green-500 text-white px-3 py-1 rounded-md hover:bg-green-600 transition"
-                  >
-                    Editar
-                  </button>
-                  <button
-                    onClick={() => onDelete(obra.idObra)}
-                    className="bg-red-500 text-white px-3 py-1 rounded-md hover:bg-red-600 transition"
-                  >
-                    Excluir
-                  </button>
-                </td>
-              </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan="5" className="py-3 text-center text-gray-500">
-                Nenhuma obra cadastrada.
+          {obras.map((obra) => (
+            <tr
+              key={obra.idObra}
+              className="border-b hover:bg-construx-lightGray transition-colors"
+            >
+              <td className="p-2">{obra.nome}</td>
+              <td className="p-2">{obra.localizacao}</td>
+              <td className="p-2">
+                {obra.dataInicio
+                  ? new Date(obra.dataInicio).toLocaleDateString()
+                  : "-"}
+              </td>
+              <td className="p-2">
+                {obra.dataFim
+                  ? new Date(obra.dataFim).toLocaleDateString()
+                  : "-"}
+              </td>
+              <td className="p-2">{obra.status}</td>
+              <td className="p-2 text-right">
+                {obra.orcamento !== undefined && obra.orcamento !== null
+                  ? obra.orcamento.toLocaleString("pt-BR", {
+                    style: "currency",
+                    currency: "BRL",
+                  })
+                  : "-"}
+              </td>
+
+              <td className="p-2 flex gap-2">
+                {/* Botão Editar */}
+                <button
+                  onClick={() => onEditar(obra)}
+                  className="bg-yellow-500 text-white px-3 py-1 rounded-md hover:bg-yellow-600 transition"
+                >
+                  Editar
+                </button>
+
+                {/* Botão Excluir */}
+                <button
+                  onClick={() => onExcluir(obra.idObra)}
+                  className="bg-construx-red text-white px-3 py-1 rounded-md hover:bg-red-600 transition"
+                >
+                  Excluir
+                </button>
               </td>
             </tr>
-          )}
+          ))}
         </tbody>
       </table>
     </div>
   );
-};
-
-export default ObraTable;
+}

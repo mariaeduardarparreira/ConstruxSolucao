@@ -27,6 +27,7 @@ namespace Construx.API.Models
         public decimal Custo { get; set; } = 0;
 
         // Relação futura com Movimentações
-        public ICollection<MovimentoMaterial> Movimentacoes { get; set; }
+        public ICollection<MovimentoMaterial> Movimentacoes { get; set; } = new List<MovimentoMaterial>();
+
     }
 }

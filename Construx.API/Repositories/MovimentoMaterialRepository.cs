@@ -37,16 +37,16 @@ namespace Construx.API.Repositories
         public async Task<IEnumerable<MovimentoMaterial>> BuscarTodosMovimentos()
         {
             return await _context.MovimentosMateriais
-                                 .Include(m => m.Material)
-                                 .Include(m => m.Obra)
+                                 .Include(m => m.IdMaterial)
+                                 .Include(m => m.IdObra)
                                  .ToListAsync();
         }
 
         public async Task<MovimentoMaterial> BuscarMovimentoPorId(int id)
         {
             return await _context.MovimentosMateriais
-                                 .Include(m => m.Material)
-                                 .Include(m => m.Obra)
+                                 .Include(m => m.IdMaterial)
+                                 .Include(m => m.IdObra)
                                  .FirstOrDefaultAsync(m => m.IdMovimento == id);
         }
 

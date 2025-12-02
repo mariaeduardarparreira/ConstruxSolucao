@@ -1,92 +1,240 @@
-import React, { useState } from "react";
-import axios from "axios";
+import React, { useState, useEffect } from "react";
+import { createMaterial, updateMaterial } from "../services/api";
 
-const API_URL = "http://localhost:5022/api/materiais";
+export default function MaterialForm({
+  onSalvar,
+  materialEditando,
+  setMaterialEditando,
+  setMensagem,
+}) {
+  const [formData, setFormData] = useState({
+    idMaterial: "",
+    nome: "",
+    descricao: "",
+    unidadeMedida: "",
+    estoqueMinimo: 0,
+    qtdEstoque: 0,
+    custo: "",
+  });
 
-export default function MaterialForm({ onMaterialCadastrado }) {
-  const [nome, setNome] = useState("");
-  const [unidade, setUnidade] = useState("");
-  const [estoqueMinimo, setEstoqueMinimo] = useState("");
+  // Carregar dados no modo edição
+  useEffect(() => {
+    if (materialEditando) {
 
+      const valorCusto = materialEditando.custo ?? materialEditando.custo ?? 0;
+
+      // Formatar para BRL
+      const formatado = Number(valorCusto)
+        .toFixed(2)
+        .replace(".", ",")
+        .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+      setFormData({
+        idMaterial: Number(materialEditando.idMaterial),
+        nome: materialEditando.nome ?? materialEditando.nome ?? "",
+        descricao: materialEditando.descricao ?? materialEditando.descricao ?? "",
+        unidadeMedida: materialEditando.unidadeMedida ?? materialEditando.unidadeMedida ?? "",
+        estoqueMinimo: materialEditando.estoqueMinimo ?? materialEditando.estoqueMinimo ?? 0,
+        qtdEstoque: materialEditando.qtdEstoque ?? materialEditando.qtdEstoque ?? 0,
+        custo: formatado,
+      });
+    }
+  }, [materialEditando]);
+
+  // Controle dos inputs
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    if (name === "custo") {
+      const somenteNumeros = value.replace(/[^\d]/g, "");
+      const formatado = (Number(somenteNumeros) / 100).toLocaleString("pt-BR", {
+        minimumFractionDigits: 2,
+      });
+
+      setFormData((prev) => ({ ...prev, custo: formatado }));
+      return;
+    }
+
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  // Enviar formulário
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    const materialPayload = {
+      idMaterial: Number(formData.idMaterial),
+      nome: formData.nome,
+      descricao: formData.descricao,
+      unidadeMedida: formData.unidadeMedida,
+      estoqueMinimo: Number(formData.estoqueMinimo),
+      qtdEstoque: Number(formData.qtdEstoque),
+      custo: parseFloat(
+        (formData.custo || "0").replace(/\./g, "").replace(",", ".")
+      ),
+      movimentacoes: materialEditando?.movimentacoes ?? []
+    };
+
     try {
-      const novoMaterial = { nome, unidade, estoqueMinimo: parseFloat(estoqueMinimo) };
-      await axios.post(API_URL, novoMaterial);
-      setNome("");
-      setUnidade("");
-      setEstoqueMinimo("");
-      onMaterialCadastrado();
+      if (materialEditando) {
+        await updateMaterial(materialEditando.idMaterial, materialPayload);
+        setMensagem({
+          tipo: "sucesso",
+          texto: "Material atualizado com sucesso!",
+        });
+      } else {
+        await createMaterial(materialPayload);
+        setMensagem({
+          tipo: "sucesso",
+          texto: "Material cadastrado com sucesso!",
+        });
+      }
+
+      // Reset
+      setFormData({
+        nome: "",
+        descricao: "",
+        unidadeMedida: "",
+        estoqueMinimo: 0,
+        qtdEstoque: 0,
+        custo: "",
+      });
+
+      setMaterialEditando(null);
+      onSalvar();
     } catch (error) {
-      console.error("Erro ao cadastrar material:", error);
-      alert("Erro ao cadastrar material. Verifique a API.");
+      console.error("Erro ao salvar material:", error);
+      setMensagem({ tipo: "erro", texto: "Erro ao salvar material." });
     }
   };
 
   return (
-    <div className="bg-white p-6 rounded-2xl shadow-md border border-gray-200 w-full max-w-xl mx-auto mt-6">
-      <h2 className="text-lg font-semibold text-gray-700 mb-4">
-        Cadastro de Material
+    <form
+      onSubmit={handleSubmit}
+      className="bg-white p-5 rounded-lg shadow space-y-4 border border-construx-lightGray"
+    >
+      <h2 className="text-xl font-semibold text-construx-darkGray">
+        {materialEditando ? "Editar Material" : "Cadastrar Novo Material"}
       </h2>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-600 mb-1">Nome</label>
+          <label className="text-sm font-medium text-gray-700">Nome</label>
           <input
-            type="text"
-            placeholder="Nome da Obra"
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
-            className="w-full p-2 border rounded-md"
+            name="nome"
+            value={formData.nome}
+            onChange={handleChange}
             required
+            className="w-full p-2 border rounded mt-1"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-600 mb-1">Unidade</label>
+          <label className="text-sm font-medium text-gray-700">Descrição</label>
           <input
-            type="text"
-            placeholder="Ex.: kg, litro, unidade"
-            value={unidade}
-            onChange={(e) => setUnidade(e.target.value)}
-            className="w-full p-2 border rounded-md"
-            required
+            name="descricao"
+            value={formData.descricao}
+            onChange={handleChange}
+            className="w-full p-2 border rounded mt-1"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-600 mb-1">Estoque mínimo</label>
+          <label className="text-sm font-medium text-gray-700">
+            Unidade de Medida
+          </label>
+          <input
+            name="unidadeMedida"
+            value={formData.unidadeMedida}
+            onChange={handleChange}
+            required
+            className="w-full p-2 border rounded mt-1"
+          />
+        </div>
+
+        <div>
+          <label className="text-sm font-medium text-gray-700">
+            Estoque Mínimo
+          </label>
           <input
             type="number"
-            placeholder="0"
-            value={estoqueMinimo}
-            onChange={(e) => setEstoqueMinimo(e.target.value)}
-            className="w-full p-2 border rounded-md"
-            required
+            name="estoqueMinimo"
+            value={formData.estoqueMinimo}
+            onChange={handleChange}
+            className="w-full p-2 border rounded mt-1"
           />
         </div>
 
-        <div className="flex justify-end space-x-2">
-          <button
-            type="submit"
-            className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-md text-sm"
-          >
-            Salvar
-          </button>
+        <div>
+          <label className="text-sm font-medium text-gray-700">
+            Quantidade em Estoque
+          </label>
+          <input
+            type="number"
+            name="qtdEstoque"
+            value={formData.qtdEstoque}
+            onChange={handleChange}
+            className="w-full p-2 border rounded mt-1"
+          />
+        </div>
+
+        <div>
+          <label className="text-sm font-medium text-gray-700">Custo (R$)</label>
+          <input
+            type="text"
+            name="custo"
+            value={formData.custo}
+            onChange={(e) => {
+              let valor = e.target.value;
+
+              // Remove tudo que não é número
+              valor = valor.replace(/\D/g, "");
+
+              // Converte para número e divide por 100 para ter 2 casas decimais
+              const numero = (parseInt(valor, 10) / 100).toFixed(2);
+
+              // Formata em padrão BRL
+              const formatado = numero
+                .toString()
+                .replace(".", ",")
+                .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+              setFormData((prev) => ({ ...prev, custo: formatado }));
+            }}
+            className="w-full p-2 border rounded mt-1 text-right"
+          />
+        </div>
+
+      </div>
+
+      <div className="flex gap-3 justify-end">
+        {materialEditando &&
           <button
             type="button"
             onClick={() => {
-              setNome("");
-              setUnidade("");
-              setEstoqueMinimo("");
+              setMaterialEditando(null);
+              setFormData({
+                nome: "",
+                descricao: "",
+                unidadeMedida: "",
+                estoqueMinimo: 0,
+                qtdEstoque: 0,
+                custo: "",
+              });
             }}
-            className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md text-sm"
+            className="px-4 py-2 rounded bg-construx-red text-white"
           >
             Cancelar
           </button>
-        </div>
-      </form>
-    </div>
+        }
+
+        <button
+          type="submit"
+          className="px-4 py-2 rounded bg-construx-green text-white"
+        >
+          {materialEditando ? "Atualizar" : "Cadastrar"}
+        </button>
+      </div>
+    </form>
   );
 }
