@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { getObras, deleteObra } from "../services/api";
-import ObraForm from "../components/ObraForm";
-import ObraTable from "../components/ObraTable";
+import ObraForm from "../components/Obra/ObraForm";
+import ObraTable from "../components/Obra/ObraTable";
 
 export default function ObrasPage() {
   const [obras, setObras] = useState([]);

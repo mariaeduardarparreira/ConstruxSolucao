@@ -1,10 +1,10 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import Layout from "./components/Layout";
+import Layout from "./components/LayoutBase/Layout";
 import ObrasPage from "./pages/ObrasPage";
 import MateriaisPage from "./pages/MateriaisPage";
-import EquipamentosPage from "./components/Equipamentos/EquipamentosPage";
-import ProfissionaisPage from "./components/Profissionais/ProfissionaisPage";
-import RelatoriosPage from "./components/Relatorios/RelatoriosPage";
+import EquipamentosPage from "./pages/EquipamentosPage";
+import ProfissionaisPage from "./pages/ProfissionaisPage";
+import RelatoriosPage from "./pages/RelatoriosPage";
 
 function App() {
   return (

@@ -25,9 +25,9 @@ namespace Construx.API.Repositories
 
             // Atualizar estoque
             if (movimento.Tipo == "Entrada")
-                material.QtdEstoque += movimento.Quantidade;
-            else if (movimento.Tipo == "Saida")
                 material.QtdEstoque -= movimento.Quantidade;
+            else if (movimento.Tipo == "Saida")
+                material.QtdEstoque += movimento.Quantidade;
 
             _context.MovimentosMateriais.Add(movimento);
             await _context.SaveChangesAsync();

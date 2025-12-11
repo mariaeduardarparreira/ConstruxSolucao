@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace Construx.API.Models
 {
@@ -20,13 +21,21 @@ namespace Construx.API.Models
         [MaxLength(255)]
         public string Observacao { get; set; }
 
-        // 🔗 FK para Material
+        [Required]
         public int IdMaterial { get; set; }
 
-        // 🔗 FK para Obra
+        [ForeignKey("IdMaterial")]
+        [JsonIgnore]
+        public Material? Material { get; set; }
+
+        [Required]
         public int IdObra { get; set; }
 
-        // 🔗 Futuro: FK para Usuario (quem registrou)
+        [ForeignKey("IdObra")]
+        [JsonIgnore]
+        public Obra? Obra { get; set; }
+
+         // 🔗 Futuro: FK para Usuario (quem registrou)
         // public int IdUsuario { get; set; }
         // public Usuario Usuario { get; set; }
     }

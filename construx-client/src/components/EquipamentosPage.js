@@ -1,7 +1,7 @@
 // components/Equipamentos/EquipamentosPage.js
 import React, { useEffect, useState } from "react";
-import { getEquipamentos, deleteEquipamento } from "../../services/api";
-import EquipamentoForm from "./EquipamentoForm";
+import { getEquipamentos, deleteEquipamento } from "../services/api";
+import EquipamentoForm from "./Equipamentos/EquipamentoForm";
 
 export default function EquipamentosPage() {
   const [equipamentos, setEquipamentos] = useState([]);

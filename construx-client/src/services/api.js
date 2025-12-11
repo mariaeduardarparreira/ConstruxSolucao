@@ -23,57 +23,50 @@ export const deleteMaterial = (idMaterial) => api.delete(`/materiais/${idMateria
 export const getMovimentacoes = () => api.get("/movimentosMateriais");
 export const createMovimentacao = (mov) => api.post("/movimentosMateriais", mov);
 
-// services/api.js
-let equipamentos = [
-  { idEquipamento: 1, nome: "Betoneira", quantidade: 2, status: "Disponível" },
-  { idEquipamento: 2, nome: "Furadeira", quantidade: 5, status: "Em uso" },
-];
+// Equipamentos
+export const getEquipamentos = () => api.get("/equipamento");
+export const createEquipamento = (eq) => api.post("/equipamento", eq);
+export const updateEquipamento = (id, eq) => api.put(`/equipamento/${id}`, eq);
+export const deleteEquipamento = (id) => api.delete(`/equipamento/${id}`);
 
-export const getEquipamentos = async () => {
-  return { data: equipamentos };
-};
+// Manutenções
+export const getManutencoes = (idEquipamento) => api.get(`/equipamento/${idEquipamento}/manutencoes`);
+export const agendarManutencao = (manutencao) => api.post("/manutencao", manutencao);
+export const atualizarManutencao = (id, manutencao) => api.put(`/manutencao/${id}`, manutencao);
 
-export const createEquipamento = async (novo) => {
-  novo.idEquipamento = equipamentos.length + 1;
-  equipamentos.push(novo);
-  return { data: novo };
-};
+// Profissionais
+export const getProfissionais = () => api.get("/profissional");
+export const createProfissional = (p) => api.post("/profissional", p);
+export const updateProfissional = (id, p) => api.put(`/profissional/${id}`, p);
+export const deleteProfissional = (id) => api.delete(`/profissional/${id}`);
 
-export const updateEquipamento = async (id, atualizado) => {
-  equipamentos = equipamentos.map((e) =>
-    e.idEquipamento === id ? { ...e, ...atualizado } : e
-  );
-  return { data: atualizado };
-};
+// Alocacoes
+export const getAlocacoes = () => api.get("/Alocacoes");
+export const getAlocacaoPorId = (id) => api.get(`/Alocacoes/${id}`);
+export const createAlocacao = (a) => api.post("/Alocacoes", a);
+export const updateAlocacao = (id, a) => api.put(`/Alocacoes/${id}`, a);
+export const deleteAlocacao = (id) => api.delete(`/Alocacoes/${id}`);
 
-export const deleteEquipamento = async (id) => {
-  equipamentos = equipamentos.filter((e) => e.idEquipamento !== id);
-  return { data: true };
-};
+// Fornecedores
+export const getFornecedores = () => api.get("/fornecedor");
+export const createFornecedor = (f) => api.post("/fornecedor", f);
+export const updateFornecedor = (id, f) => api.put(`/fornecedor/${id}`, f);
+export const deleteFornecedor = (id) => api.delete(`/fornecedor/${id}`);
 
-let profissionais = [
-  { idProfissional: 1, nome: "João Silva", funcao: "Engenheiro", telefone: "99999-9999" },
-  { idProfissional: 2, nome: "Maria Souza", funcao: "Arquiteta", telefone: "98888-8888" },
-];
+// Relatório
+export const getModel = (entidade, params = {}) =>
+  api.get("/Relatorio/model", { params: { entidade, ...params } });
 
-export const getProfissionais = async () => ({ data: profissionais });
+export const exportModelCSV = (entidade, params = {}) =>
+  api.get("/Relatorio/model/csv", {
+    params: { entidade, ...params },
+    responseType: "arraybuffer",
+  });
 
-export const createProfissional = async (novo) => {
-  novo.idProfissional = profissionais.length + 1;
-  profissionais.push(novo);
-  return { data: novo };
-};
-
-export const updateProfissional = async (id, atualizado) => {
-  profissionais = profissionais.map((p) =>
-    p.idProfissional === id ? { ...p, ...atualizado } : p
-  );
-  return { data: atualizado };
-};
-
-export const deleteProfissional = async (id) => {
-  profissionais = profissionais.filter((p) => p.idProfissional !== id);
-  return { data: true };
-};
+export const exportModelPDF = (entidade, params = {}) =>
+  api.get("/Relatorio/model/pdf", {
+    params: { entidade, ...params },
+    responseType: "arraybuffer",
+  });
 
 export default api;

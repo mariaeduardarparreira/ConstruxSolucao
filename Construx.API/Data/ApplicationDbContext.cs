@@ -18,4 +18,23 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<MovimentoMaterial> MovimentosMateriais { get; set; }
 
+    public DbSet<Equipamento> Equipamentos { get; set; }
+
+    public DbSet<Manutencao> Manutencoes { get; set; }
+
+    public DbSet<Profissional> Profissionais { get; set; }
+
+    public DbSet<AlocacaoProfissional> AlocacaoProfissionals { get; set; }
+
+    public DbSet<Fornecedor> Fornecedores { get; set; }
+
+    public DbSet<RelatorioView> RelatorioView { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        // marca a entidade RelatorioView como keyless
+        modelBuilder.Entity<RelatorioView>().HasNoKey();
+    }
 }
